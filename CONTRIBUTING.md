@@ -4,6 +4,8 @@ Bug reports, fixes to the docs, ideas, and pull requests are welcome. A reposito
 `CONTRIBUTING.md` of its own, such as [pitaya](https://github.com/pitaya-md/pitaya), adds to these
 rules.
 
+Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Before You Start
 
 - Search the open issues first.
