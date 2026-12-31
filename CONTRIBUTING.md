@@ -8,9 +8,12 @@ Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Before You Start
 
-- Search the open issues first.
+- Search the open issues and the [forum](https://github.com/pitaya-md/pitaya/discussions) first.
+  Issues are for bugs and accepted work. Questions and ideas start in the forum.
 - Small fixes can go straight to a pull request. For a feature, a public API, a file format, or
-  anything about sync, open an issue first with the problem and the way you would solve it.
+  anything about sync, open a
+  [feature request](https://github.com/pitaya-md/pitaya/discussions/categories/feature-requests)
+  first with the problem and the way you would solve it. Start the work when it has an issue.
 - Report a vulnerability in private: see [SECURITY.md](SECURITY.md).
 
 ## Branches, Commits, and Pull Requests
