@@ -1,0 +1,99 @@
+name: Labels
+
+on:
+  workflow_call:
+    inputs:
+      areas:
+        description: Label pull requests by the paths in .github/labeler.yml of the repository.
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  pull-request:
+    name: Pull request
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Type from the title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^([a-z]+)(\([^()]+\))?(!)?: .'
+          wanted=()
+          if [[ "$TITLE" =~ $pattern ]]; then
+            case "${BASH_REMATCH[1]}" in
+              feat) wanted+=("enhancement") ;;
+              fix) wanted+=("bug") ;;
+              docs) wanted+=("documentation") ;;
+              perf) wanted+=("performance") ;;
+              refactor | test | build | ci | chore | style | revert) wanted+=("maintenance") ;;
+            esac
+            if [[ -n "${BASH_REMATCH[3]}" ]]; then wanted+=("breaking change"); fi
+          fi
+
+          managed=("enhancement" "bug" "documentation" "performance" "maintenance" "breaking change")
+          current=$(gh api "repos/$GH_REPO/issues/$NUMBER/labels?per_page=100" --jq '.[].name')
+          for label in "${managed[@]}"; do
+            is_wanted=false
+            for name in "${wanted[@]}"; do
+              if [[ "$name" == "$label" ]]; then is_wanted=true; fi
+            done
+            has=false
+            if grep -Fxq -- "$label" <<< "$current"; then has=true; fi
+            if [[ "$is_wanted" == true && "$has" == false ]]; then
+              gh api --silent -X POST "repos/$GH_REPO/issues/$NUMBER/labels" -f "labels[]=$label"
+            elif [[ "$is_wanted" == false && "$has" == true ]]; then
+              gh api --silent -X DELETE "repos/$GH_REPO/issues/$NUMBER/labels/${label// /%20}"
+            fi
+          done
+
+      - name: Areas from the changed files
+        if: inputs.areas
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+
+  issue:
+    name: Issue
+    if: github.event_name == 'issues' && inputs.areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Area and platform from the form
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          answer() {
+            tr -d '\r' <<< "$BODY" | awk -v heading="### $1" '
+              $0 == heading { found = 1; next }
+              found && /^### / { exit }
+              found && NF { print; exit }
+            '
+          }
+
+          existing=$(gh api "repos/$GH_REPO/labels?per_page=100" --jq '.[].name')
+          fields=()
+          for section in Area Platform; do
+            IFS=',' read -ra options <<< "$(answer "$section")"
+            for option in "${options[@]}"; do
+              name=$(sed 's/^ *//; s/ *$//' <<< "$option")
+              label="${section,,}: ${name,,}"
+              if grep -Fxq -- "$label" <<< "$existing"; then fields+=(-f "labels[]=$label"); fi
+            done
+          done
+
+          if (( ${#fields[@]} )); then
+            gh api --silent -X POST "repos/$GH_REPO/issues/$NUMBER/labels" "${fields[@]}"
+          fi

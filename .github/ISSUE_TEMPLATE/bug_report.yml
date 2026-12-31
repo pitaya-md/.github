@@ -1,0 +1,40 @@
+name: Bug report
+description: Something is broken or does not do what it says.
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search the open issues first. If your bug is there, add a 👍 and any new detail to it.
+
+        Never report a vulnerability here: open **Security**, then **Report a vulnerability**.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that shows the bug.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Current and expected behavior
+      description: What happens, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Version and system
+      description: The version or commit, your system, and how you installed or host it.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and pictures
+      description: Take out tokens, keys, addresses, and the text of notes that you want to keep private.
