@@ -16,4 +16,4 @@ The desktop app is in development. File formats, APIs and the interface can stil
 
 ## License
 
-The app, the command, and the sync server are AGPL-3.0-or-later. The plugin API and the skill for agents are MIT. The name and the logo of Pitaya are not part of these licenses.
+The app, the command, and the sync server are AGPL-3.0-or-later. The plugin API, the skill for agents, and the documentation are MIT. The name and the logo of Pitaya are not part of these licenses.
